@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>奶娃大笑遊戲 v2.0 🤣 - 終極狂歡版</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="naiva.png" type="image/png">
+</head>
+<body>
+
+  <!-- 星空背景與特殊狀態氛圍層 -->
+  <div id="stars-container"></div>
+  <div id="status-vignette"></div>
+
+  <!-- 成就解鎖 Toast 容器 -->
+  <div id="toast-container"></div>
+
+  <!-- 頂部資訊看板 (HUD) -->
+  <header id="hud">
+    <div class="hud-section">
+      <div class="stat-badge" id="score-display">⭐ 0</div>
+      <div class="stat-badge" id="lives-display" style="display: none;">❤️❤️❤️</div>
+      <div class="stat-badge" id="high-score-display">🏆 最高: 0</div>
+    </div>
+
+    <div class="hud-section" id="combo-container">
+      <div id="combo-display"></div>
+      <div id="mode-badge" class="mode-badge">⏱ 30秒</div>
+    </div>
+
+    <div class="hud-section">
+      <div class="stat-badge" id="timer-display">⏱ 30</div>
+      <div class="hud-actions">
+        <button id="pause-btn" class="icon-btn" title="暫停 (P / Esc)">⏸</button>
+        <button id="mute-btn" class="icon-btn" title="靜音開關 (M)">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 底部大笑必殺技能量條 -->
+  <div id="skill-bar-wrap" class="hidden">
+    <button id="skill-btn" class="skill-btn" disabled title="空白鍵 Space 快速施放">
+      <div class="skill-fill" id="skill-fill"></div>
+      <span class="skill-text" id="skill-text">⚡ 大笑全清 0%</span>
+    </button>
+  </div>
+
+  <!-- 遊戲互動主舞台 -->
+  <main id="game-area"></main>
+
+  <!-- 開始遊戲彈窗 -->
+  <div id="start-modal" class="modal-overlay">
+    <div class="modal-card start-card">
+      <div class="avatar-preview">
+        <img src="naiva.png" alt="奶娃角色">
+      </div>
+      <h1>奶娃大笑遊戲 <span class="version-tag">v2.0</span></h1>
+      <p class="subtitle">極速點擊魔性奶娃，累積連擊施放必殺技，挑戰魔王與排行榜！</p>
+
+      <!-- 特殊奶娃圖鑑 -->
+      <div class="legend-grid">
+        <div class="legend-item"><span>🤣</span>普通<small>+10</small></div>
+        <div class="legend-item gold"><span>👑</span>黃金<small>3倍分</small></div>
+        <div class="legend-item time"><span>⏰</span>時光<small>+3秒</small></div>
+        <div class="legend-item ice"><span>❄️</span>冰凍<small>慢動作</small></div>
+        <div class="legend-item boss"><span>😈</span>魔王<small>+150</small></div>
+        <div class="legend-item bomb"><span>💣</span>炸彈<small>勿點！</small></div>
+      </div>
+
+      <!-- 遊戲模式選擇 -->
+      <div class="selector-group">
+        <div class="selector-label">選擇遊戲模式</div>
+        <div class="mode-select">
+          <button class="mode-btn active" data-mode="timed">⏱ 限時模式</button>
+          <button class="mode-btn" data-mode="survival">❤️ 生存模式</button>
+          <button class="mode-btn" data-mode="rush">🔥 極速狂歡</button>
+        </div>
+      </div>
+
+      <!-- 限時模式時長選擇 -->
+      <div class="selector-group" id="time-selector-group">
+        <div class="selector-label">挑戰時長</div>
+        <div class="difficulty-select">
+          <button class="diff-btn" data-time="15">⚡ 15秒</button>
+          <button class="diff-btn active" data-time="30">⏱ 30秒</button>
+          <button class="diff-btn" data-time="60">🔥 60秒</button>
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button id="start-btn" class="btn-primary">開始大笑！</button>
+        <button id="open-records-btn" class="btn-secondary">🏆 排行與成就</button>
+      </div>
+      <p class="hotkey-hint">快捷鍵：<code>Space</code> 大笑全清 ｜ <code>P</code> 暫停 ｜ <code>M</code> 靜音</p>
+    </div>
+  </div>
+
+  <!-- 暫停遊戲彈窗 -->
+  <div id="pause-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="font-size: 60px; margin-bottom: 12px;">⏸</div>
+      <h1>遊戲已暫停</h1>
+      <p>喘口氣，準備好再繼續狂暴點擊！</p>
+      <div class="modal-btn-row">
+        <button id="resume-btn" class="btn-primary">繼續遊戲</button>
+        <button id="quit-btn" class="btn-secondary">返回主頁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲結束結算彈窗 -->
+  <div id="end-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="font-size: 56px; margin-bottom: 6px;">🎉</div>
+      <h1>遊戲結束！</h1>
+      <p id="end-mode-label" class="subtitle"></p>
+
+      <div class="final-score-box">
+        <div class="final-score-title">本次獲得總分</div>
+        <div class="final-score-num" id="final-score-val">0 分</div>
+        <span id="new-record-tag" class="new-record-tag" style="display:none;">✨ 突破此模式歷史最高紀錄！</span>
+      </div>
+
+      <div id="final-grade" class="grade-badge">👑 奶娃至尊神手！</div>
+
+      <div class="stats-grid">
+        <div class="stat-cell"><span>命中率</span><strong id="stat-accuracy">100%</strong></div>
+        <div class="stat-cell"><span>最高連擊</span><strong id="stat-max-combo">×0</strong></div>
+        <div class="stat-cell"><span>擊敗魔王</span><strong id="stat-bosses">0</strong></div>
+        <div class="stat-cell"><span>閃避炸彈</span><strong id="stat-dodged">0</strong></div>
+      </div>
+
+      <div id="end-new-achievements" class="end-achievements"></div>
+
+      <div class="modal-btn-row">
+        <button id="restart-btn" class="btn-primary">再玩一次！</button>
+        <button id="back-home-btn" class="btn-secondary">回主選單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 排行榜與成就彈窗 -->
+  <div id="records-modal" class="modal-overlay hidden">
+    <div class="modal-card records-card">
+      <div class="records-header">
+        <h2>🏆 排行榜與成就</h2>
+        <button id="close-records-btn" class="icon-btn" title="關閉">✕</button>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="leaderboard">高分榜 Top 5</button>
+        <button class="tab-btn" data-tab="achievements">成就徽章 (<span id="ach-count">0/8</span>)</button>
+      </div>
+
+      <div id="tab-leaderboard" class="tab-panel active">
+        <div class="lb-mode-filter">
+          <button class="lb-filter-btn active" data-key="timed_15">15秒</button>
+          <button class="lb-filter-btn" data-key="timed_30">30秒</button>
+          <button class="lb-filter-btn" data-key="timed_60">60秒</button>
+          <button class="lb-filter-btn" data-key="survival">生存</button>
+          <button class="lb-filter-btn" data-key="rush">狂歡</button>
+        </div>
+        <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      </div>
+
+      <div id="tab-achievements" class="tab-panel">
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </div>
+
+      <div class="records-footer">
+        <button id="clear-data-btn" class="btn-danger-ghost">清除所有紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- YouTube 音訊播放載體 -->
+  <div id="yt-player-wrap">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- 引入模組化遊戲邏輯腳本 -->
+  <script src="game.js"></script>
+</body>
+</html>
